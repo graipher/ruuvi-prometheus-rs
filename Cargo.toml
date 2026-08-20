@@ -1,6 +1,6 @@
 [package]
 name = "ruuvi-prometheus-rs"
-version = "0.2.22"
+version = "0.2.23"
 edition = "2024"
 authors = ["Andreas Weiden <andreas.weiden@gmail.com>"]
 readme = "README.md"
@@ -25,7 +25,7 @@ strip = "symbols"
 
 [dependencies]
 bluer = { version = "0.17.4", features = ["bluetoothd"] }
-compile-time = "0.2.0"
+compile-time = "0.3.0"
 duration-string = "0.5.3"
 futures = { version = "0.3.31", default-features = false }
 metrics = "0.24.2"
