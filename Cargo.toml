@@ -1,6 +1,6 @@
 [package]
 name = "ruuvi-prometheus-rs"
-version = "0.2.23"
+version = "0.2.24"
 edition = "2024"
 authors = ["Andreas Weiden <andreas.weiden@gmail.com>"]
 readme = "README.md"
@@ -25,16 +25,22 @@ strip = "symbols"
 
 [dependencies]
 bluer = { version = "0.17.4", features = ["bluetoothd"] }
-compile-time = "0.3.0"
+compile-time = "0.4.0"
 duration-string = "0.5.3"
 futures = { version = "0.3.31", default-features = false }
 metrics = "0.24.2"
-metrics-exporter-prometheus = { version = "0.18.0", features = ["http-listener"], default-features = false }
-metrics-process = { version = "2.4.2", features = ["use-gauge-on-cpu-seconds-total"] }
+metrics-exporter-prometheus = { version = "0.18.0", features = [
+    "http-listener",
+], default-features = false }
+metrics-process = { version = "2.4.2", features = [
+    "use-gauge-on-cpu-seconds-total",
+] }
 metrics-util = { version = "0.20.0", default-features = false }
-ruuvi-decoders = "1.0.0"
+ruuvi-decoders = "2.0.2"
 tokio = { version = "1.43.1", features = ["rt-multi-thread"] }
 
 [dev-dependencies]
 hex-literal = "1.1.0"
-metrics-util = { version = "0.20.0", default-features = false, features = ["debugging"] }
+metrics-util = { version = "0.20.0", default-features = false, features = [
+    "debugging",
+] }

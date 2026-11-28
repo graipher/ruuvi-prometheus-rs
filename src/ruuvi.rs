@@ -1,7 +1,7 @@
 use std::time::SystemTime;
 
 use crate::metrics::Metrics;
-use ruuvi_decoders::{self, RuuviData};
+use ruuvi_decoders::{self, DecodeError, RuuviData};
 
 pub(crate) struct EnvironmentReadings {
     pub temperature: f64,
@@ -144,8 +144,16 @@ pub(crate) fn apply_sequence_number<T: HasSequenceNumber>(metrics: &Metrics, add
 }
 
 pub(crate) fn handle_manufacturer_data(metrics: &Metrics, addr: &str, value: &[u8]) {
-    let hex: String = value.iter().map(|b| format!("{:02x}", b)).collect();
-    match ruuvi_decoders::decode(hex.as_str()) {
+    // BlueZ provides the payload separately from the manufacturer ID.
+    let decoded = match value.first().copied() {
+        Some(5) => ruuvi_decoders::v5::decode(value).map(RuuviData::V5),
+        Some(6) => ruuvi_decoders::v6::decode(value).map(RuuviData::V6),
+        Some(0xE1) => ruuvi_decoders::e1::decode(value).map(RuuviData::E1),
+        Some(format) => Err(DecodeError::UnsupportedFormat(format)),
+        None => Err(DecodeError::NoData),
+    };
+
+    match decoded {
         Ok(data) => {
             #[cfg(debug_assertions)]
             println!("{:?}", data);
@@ -353,15 +361,12 @@ mod tests {
         clear();
         let metrics = Metrics::register();
         let addr = "aa:bb:cc:dd:ee:ff";
-        let payload_hex = "0512FC5394C37C0004FFFC040CAC364200CDCBB8334C884F";
+
         let payload = hex_literal::hex!("0512FC5394C37C0004FFFC040CAC364200CDCBB8334C884F");
 
         handle_manufacturer_data(&metrics, addr, &payload);
 
-        let decoded = match ruuvi_decoders::decode(payload_hex).expect("decode V5 frame") {
-            RuuviData::V5(data) => data,
-            _ => panic!("unexpected format"),
-        };
+        let decoded = ruuvi_decoders::v5::decode(&payload).expect("decode V5 frame");
 
         let env = decoded.environment().expect("environment data");
         let motion = decoded.motion().expect("motion data");
