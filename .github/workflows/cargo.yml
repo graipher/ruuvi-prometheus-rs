@@ -1,6 +1,8 @@
 on: [push]
 
 name: Cargo
+permissions:
+  contents: read
 
 jobs:
   check:
