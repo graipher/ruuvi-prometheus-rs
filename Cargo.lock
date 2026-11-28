@@ -1207,7 +1207,7 @@ dependencies = [
 
 [[package]]
 name = "ruuvi-prometheus-rs"
-version = "0.2.24"
+version = "0.2.26"
 dependencies = [
  "bluer",
  "compile-time",

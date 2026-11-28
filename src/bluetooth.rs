@@ -136,10 +136,7 @@ async fn seed_from_properties(dev: &Device, metrics: &Metrics, addr: &str) {
 
 async fn mark_active(active_devices: &Arc<Mutex<HashSet<String>>>, addr: &str) -> bool {
     let mut active = active_devices.lock().await;
-    if !active.insert(addr.to_string()) {
-        return false;
-    }
-    true
+    active.insert(addr.to_string())
 }
 
 fn handle_device_property(
